@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar</title>
+<meta name="description" content="Breakout technical teams in AI, robotics, defense, energy, semiconductors and manufacturing. Ranked by code. Every claim carries a verified quote.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Achala Labs">
+<meta property="og:title" content="Radar">
+<meta property="og:description" content="Breakout technical teams, ranked by code. Every claim carries a verified quote.">
+<meta property="og:url" content="__PUBLIC_URL__/">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Fallbacks stretched to the web fonts' metrics, so nothing reflows when the fonts arrive. */
+@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT");size-adjust:107.06%;ascent-override:90.49%;descent-override:22.56%;line-gap-override:0%}
+@font-face{font-family:"Plex Mono Fallback";src:local("Menlo"),local("Courier New");size-adjust:100%;ascent-override:102.5%;descent-override:27.5%;line-gap-override:0%}
+@font-face{font-family:"Glyphic Fallback";src:local("Georgia");size-adjust:104%}
+:root{
+ color-scheme:light;
+ --ground:#FFFFFF;--paper:#FFFFFF;--panel:#F7F7F7;
+ --ink:#111111;--ink-70:rgba(17,17,17,.68);--ink-55:rgba(17,17,17,.52);--ink-35:rgba(17,17,17,.34);
+ --rule:rgba(17,17,17,.09);--rule-strong:rgba(17,17,17,.18);--soft:rgba(17,17,17,.06);
+ --sans:"Inter","Inter Fallback",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --mono:"IBM Plex Mono","Plex Mono Fallback",ui-monospace,SFMono-Regular,Menlo,monospace;
+ --display:"Faculty Glyphic","Glyphic Fallback",Georgia,serif;
+ --gut:clamp(16px,4vw,56px);
+ --shadow-pop:0 18px 40px -18px rgba(17,17,17,.35);
+ --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.label{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-55)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--gut)}
+
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;border-bottom:1px solid var(--rule)}
+.mark{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+.mark:hover{color:var(--ink-55)}
+.top .right{display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-55)}
+.top .right a:hover{color:var(--ink)}
+
+/* Header */
+.hero{padding:clamp(36px,6vw,72px) 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{margin:0;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:-.03em;line-height:.88;font-size:clamp(56px,9vw,120px)}
+.lede{margin:18px 0 0;max-width:600px;font-size:16px;line-height:1.55;color:var(--ink-70)}
+.hero .cta{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 15px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--paper);font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--ink-35)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#333}
+.btn.sm{height:28px;padding:0 11px;font-size:12px}
+.iconbtn{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:8px;color:var(--ink-70)}
+.iconbtn:hover{background:var(--soft);color:var(--ink)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
+.stat{padding:14px 16px 13px;border-right:1px solid var(--rule);min-width:0}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:24px;font-weight:500;letter-spacing:-.02em;line-height:1.2;margin-top:6px;font-variant-numeric:tabular-nums}
+
+/* Toolbar */
+.toolbar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--rule);margin-top:28px}
+.toolbar .wrap{display:flex;align-items:center;gap:10px;min-height:58px;padding-top:12px;padding-bottom:12px}
+.search{position:relative;flex:none}
+.search input{height:34px;width:260px;padding:0 34px 0 34px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--paper)}
+.search input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--soft)}
+.search input::-webkit-search-cancel-button{display:none}
+.search .i{position:absolute;left:11px;top:9px;color:var(--ink-55)}
+.search kbd{position:absolute;right:9px;top:8px;font:11px var(--mono);color:var(--ink-55);border:1px solid var(--rule-strong);border-radius:4px;padding:0 5px;line-height:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.chips.end{-webkit-mask-image:none;mask-image:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--rule-strong);background:var(--paper);font-size:12.5px;color:var(--ink-70);white-space:nowrap;flex:none}
+.chip:hover{border-color:var(--ink-35);color:var(--ink)}
+.chip .n{font-family:var(--mono);font-size:11px;color:var(--ink-35)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed=true] .n{color:rgba(255,255,255,.6)}
+.count{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-55);white-space:nowrap}
+
+/* List */
+.list{margin:0 auto 8px;max-width:1280px}
+.lhead,.row{display:grid;grid-template-columns:44px minmax(0,1fr) 168px 196px 92px;gap:16px;align-items:center;padding:0 var(--gut)}
+.lhead{height:38px;border-bottom:1px solid var(--rule)}
+.lhead .r{text-align:right}
+.row{padding-top:15px;padding-bottom:15px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .12s var(--ease)}
+.row:hover{background:var(--panel)}
+.row.on{background:var(--panel);box-shadow:inset 2px 0 0 var(--ink)}
+.rk{font-family:var(--mono);font-size:12px;color:var(--ink-55);font-variant-numeric:tabular-nums}
+.nm{min-width:0}
+.nm b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm p{margin:3px 0 0;color:var(--ink-70);font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nm p.muted{color:var(--ink-35)}
+.lab{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--rule-strong);font-size:11.5px;color:var(--ink-70);background:var(--paper);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sc{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center}
+.sc b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.seg{display:flex;gap:2px;height:8px}
+.seg span{position:relative;height:100%;background:var(--soft);border-radius:2px;overflow:hidden}
+.seg span i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:2px}
+.fs{font-family:var(--mono);font-size:11.5px;color:var(--ink-55);text-align:right;white-space:nowrap}
+.ev{font-family:var(--mono);font-size:11px;color:var(--ink-55);margin-top:5px;display:flex;gap:12px;flex-wrap:wrap}
+.ev .pen{color:var(--ink)}
+.empty{padding:72px 24px;text-align:center;color:var(--ink-70)}
+.empty h3{margin:0 0 10px;font-family:var(--display);font-weight:400;font-size:28px;line-height:1;letter-spacing:-.02em;text-transform:uppercase;color:var(--ink)}
+
+/* Sections */
+section.block{padding:56px 0;border-top:1px solid var(--rule)}
+h2{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+.sub{margin:0 0 24px;color:var(--ink-70);max-width:620px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
+.step{padding:18px;border-right:1px solid var(--rule)}
+.step:last-child{border-right:0}
+.step b{display:block;font-size:15px;font-weight:600;margin:8px 0 6px}
+.step p{margin:0;color:var(--ink-70);font-size:13px;line-height:1.55}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td{padding:9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{color:var(--ink-55);width:40%;padding-right:16px}
+td:last-child{font-variant-numeric:tabular-nums}
+.aside{color:var(--ink-70);font-size:13px;line-height:1.9}
+.aside a{border-bottom:1px solid var(--rule-strong)}
+.aside a:hover{border-color:var(--ink)}
+.connect{display:grid;gap:10px;max-width:760px}
+.code{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 8px 8px 14px;min-width:0}
+.code .k{flex:none;width:112px}
+.code code{flex:1;min-width:0;font:12.5px/1.5 var(--mono);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.code code::-webkit-scrollbar{display:none}
+.tools{margin-top:16px;font-size:13px;color:var(--ink-70)}
+.tools code{font:12px var(--mono);background:var(--soft);padding:1px 6px;border-radius:4px;color:var(--ink)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px 0 48px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--ink-35)}
+footer a:hover{color:var(--ink)}
+
+/* Drawer */
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.22);z-index:40;animation:fade .18s var(--ease) backwards}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:var(--paper);border-left:1px solid var(--rule);box-shadow:-20px 0 50px -30px rgba(17,17,17,.4);z-index:50;display:flex;flex-direction:column;animation:slide .24s var(--ease) backwards}
+@keyframes fade{from{opacity:0}}
+@keyframes slide{from{opacity:0;translate:36px 0}}
+@media (prefers-reduced-motion:reduce){.drawer,.scrim{animation:none}}
+.drawer:focus{outline:none}
+.dhead{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 22px;border-bottom:1px solid var(--rule);min-height:56px}
+.dhead .spacer{flex:1}
+.dbody{overflow:auto;padding:22px 22px 40px;flex:1;overscroll-behavior:contain}
+.dtitle{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;line-height:1.25}
+.dmeta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.dsec{margin-top:26px}
+.dsec>.label{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--rule);margin-bottom:4px}
+.claim{padding:12px 0;border-bottom:1px solid var(--rule)}
+.claim:last-child{border-bottom:0}
+.claim p{margin:0;font-size:14px;line-height:1.55}
+.claim blockquote{margin:8px 0 6px;padding:8px 12px;border-left:2px solid var(--ink);background:var(--panel);border-radius:0 6px 6px 0;font-size:13px;line-height:1.5;color:var(--ink-70);overflow-wrap:anywhere}
+.srcl{font-family:var(--mono);font-size:11px;color:var(--ink-55);display:inline-flex;gap:6px;align-items:center;max-width:100%}
+.srcl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcl:hover{color:var(--ink)}
+.nonef{color:var(--ink-35);font-size:13px;padding:10px 0}
+.brow{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.brow .bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.brow .bar i{display:block;height:100%;background:var(--ink)}
+.brow .n{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink-70)}
+.brow.neg .n{color:var(--ink)}
+.brow.neg .bar{background:none}
+.brow .w{grid-column:2/4;font-size:12px;color:var(--ink-55);margin-top:-4px;overflow-wrap:anywhere}
+.drop{padding:10px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.drop p{margin:0;color:var(--ink-55);text-decoration:line-through;text-decoration-color:var(--ink-35)}
+.drop small{font-family:var(--mono);font-size:11px;color:var(--ink-55)}
+.lks{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:12.5px;align-items:baseline}
+.srow .id{font-family:var(--mono);font-size:11px;color:var(--ink-55)}
+.srow a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow a:hover{text-decoration:underline}
+.srow time{font-family:var(--mono);font-size:11px;color:var(--ink-35)}
+.note{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:500;font-size:13px;z-index:90;box-shadow:var(--shadow-pop);animation:fade .18s var(--ease) backwards}
+
+@media (max-width:1080px){
+ .lhead,.row{grid-template-columns:36px minmax(0,1fr) 150px 170px}
+ .lhead .h-fs,.row .fs{display:none}
+ .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .step{border-bottom:1px solid var(--rule)}
+ .step:nth-child(2n){border-right:0}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stat:nth-child(3){border-right:0}
+ .stat:nth-child(-n+3){border-bottom:1px solid var(--rule)}
+}
+@media (max-width:720px){
+ body{font-size:14px}
+ .top .right .hide-s{display:none}
+ .hero{grid-template-columns:1fr}
+ .lede{font-size:15px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{border-bottom:1px solid var(--rule)!important;border-right:1px solid var(--rule)!important}
+ .stat:nth-child(2n){border-right:0!important}
+ .stat:nth-last-child(-n+2){border-bottom:0!important}
+ .toolbar .wrap{flex-wrap:wrap;gap:8px}
+ .search{flex:1 1 100%}
+ .search input{width:100%;font-size:16px}
+ .search kbd,.count{display:none}
+ .lhead{display:none}
+ .row{grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;padding-top:14px;padding-bottom:14px}
+ .row .rk{padding-top:2px}
+ .row .ar,.row .sc{grid-column:2}
+ .row .ar{order:3}
+ .row .sc{order:4;margin-top:6px}
+ .row .nm b{white-space:normal}
+ .steps,.cols{grid-template-columns:1fr}
+ .step{border-right:0!important}
+ .cols{gap:40px}
+ .code{flex-wrap:wrap}
+ .code .k{width:100%}
+ .drawer{width:100vw;border-left:0}
+ .dbody{padding:18px 16px 40px}
+ .dhead{padding:8px 8px 8px 16px}
+ .brow{grid-template-columns:96px minmax(0,1fr) 48px}
+}
+@media (pointer:coarse){input{font-size:max(16px,1em)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <a class="mark" href="https://www.achalalabs.com">Achala Labs</a>
+  <div class="right"><span id="updated"></span><a class="hide-s" href="data.json">data.json</a><a href="#connect">MCP</a></div>
+ </div>
+ <div class="hero">
+  <div>
+   <h1>Radar</h1>
+   <p class="lede">Technical teams at formation in AI, robotics, defense, energy, semiconductors and manufacturing, found before the round. Ranked by arithmetic you can read. Every sentence quotes the page it came from.</p>
+  </div>
+  <div class="cta"><a class="btn" href="#how">How it works</a><a class="btn primary" href="#connect">Use it from your AI</a></div>
+ </div>
+ <div class="stats" id="stats"></div>
+</div>
+
+<div class="toolbar" id="board">
+ <div class="wrap">
+  <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search teams, repos, claims" aria-label="Search teams" autocomplete="off"><kbd>/</kbd></label>
+  <div class="chips" id="chips" role="toolbar" aria-label="Thesis area"></div>
+  <span class="count" id="count"></span>
+ </div>
+</div>
+<div class="list" id="list" role="list"></div>
+
+<div class="wrap">
+ <section class="block" id="how">
+  <h2>How it works</h2>
+  <p class="sub">Five steps, one command, once a day. The model never sets the rank and never gets the last word.</p>
+  <div class="steps">
+   <div class="step"><span class="label">01</span><b>Collect</b><p>New GitHub repos in thesis topics, Show HN and Launch HN posts, arXiv papers that ship code, and the current HN hiring thread. Every record keeps its source URL and fetch time.</p></div>
+   <div class="step"><span class="label">02</span><b>Resolve</b><p>Records join into teams through shared keys: a GitHub org, its website, the repo a post or a paper links to. One team, many signals.</p></div>
+   <div class="step"><span class="label">03</span><b>Score</b><p>Plain arithmetic ranks the teams: traction from stars or an HN launch, recency, founder signals in bios, independent sources, signs of a company forming, thesis fit. Teams already funded past seed, and side projects, lose points.</p></div>
+   <div class="step"><span class="label">04</span><b>Verify</b><p>The model reads only the fetched sources and writes short claims, each with a word-for-word quote. Code checks the quote and every name and number in the claim against the cited source. Anything else is discarded and counted.</p></div>
+   <div class="step"><span class="label">05</span><b>Publish</b><p>This page, the JSON behind it, and an MCP server. Off-thesis teams are listed, not hidden. Unverified claims never appear.</p></div>
+  </div>
+ </section>
+
+ <section class="block" id="run">
+  <div class="cols">
+   <div><h2>This run</h2><p class="sub">Counts from the run that built this page.</p><table id="runtable"></table></div>
+   <div><h2>Set aside</h2><p class="sub">Scored high enough to be read, then judged outside the thesis: consumer apps, developer tools, research code with no team.</p><div class="aside" id="filtered"></div>
+    <h2 style="margin-top:28px">Not enough evidence</h2><p class="sub">Scored high enough to be read, but nothing the model said about what they build survived the evidence check.</p><div class="aside" id="thin"></div></div>
+  </div>
+ </section>
+
+ <section class="block" id="connect">
+  <h2>Use it from your AI</h2>
+  <p class="sub">Radar is an MCP server. Public, read only, no key.</p>
+  <div class="connect">
+   <div class="code"><span class="label k">Command line</span><code id="cmd"></code><button class="btn sm" data-copy="cmd">Copy</button></div>
+   <div class="code"><span class="label k">Connector URL</span><code id="url"></code><button class="btn sm" data-copy="url">Copy</button></div>
+  </div>
+  <p class="tools">In Claude, add the URL under Settings, Connectors, Add custom connector. Tools: <code>latest_companies</code> <code>search_companies</code> <code>get_company</code> <code>run_stats</code></p>
+ </section>
+
+ <footer><span>&copy; 2026 Achala Labs. Built by Krishi Dattani.</span><span>Data: GitHub, Hacker News, arXiv</span></footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+const MCP = '__PUBLIC_URL__/mcp';
+let D;
+try { D = JSON.parse(document.getElementById('data').textContent); } catch (e) { D = null; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const host = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname).replace(/\/$/, '') + x.search; } catch { return u; } };
+const FIELDS = {what: 'What they build', why_now: 'Why now', founder: 'Founder', open_question: 'Ask first'};
+const COMP = {traction: 'Traction', velocity: 'Star velocity', launch: 'Launch', recency: 'Recency', founder: 'Founder', corroboration: 'Sources', formation: 'Formation', thesis: 'Thesis fit', stage: 'Stage'};
+const STAGE = {forming: 'Company forming', later_stage: 'Already funded', side_project: 'Side project', research: 'Research release'};
+const capped = c => Object.entries(c.components).filter(([, v]) => v.cap > 0);
+const penalty = c => (c.components.stage && c.components.stage.points < 0) ? c.components.stage.points : 0;
+const ICON_EXT = '<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+$('cmd').textContent = `claude mcp add --transport http radar ${MCP}`;
+$('url').textContent = MCP;
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy($(b.dataset.copy).textContent, b));
+function copy(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1400); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+  else fallback(text, done);
+}
+function fallback(text, done) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch {} ta.remove();
+}
+
+if (!D || !Array.isArray(D.cards)) {
+  $('list').innerHTML = '<div class="empty"><h3>No data</h3><p>The board could not be read. Try <a href="data.json">data.json</a> directly.</p></div>';
+  return;
+}
+const S = D.stats || {};
+const gen = S.generated_at ? new Date(S.generated_at) : null;
+$('updated').textContent = gen ? 'Updated ' + gen.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC'}) : '';
+
+$('stats').innerHTML = [
+  ['Records pulled', fmt(S.records_total)], ['Teams resolved', fmt(S.entities)], ['On the board', fmt(S.shown)],
+  ['Claims verified', fmt(S.claims_verified)], ['Claims discarded', fmt(S.claims_discarded)],
+  ['Model cost', '$' + Number(S.cost_usd || 0).toFixed(2)],
+].map(([l, b]) => `<div class="stat"><span class="label">${l}</span><b>${b}</b></div>`).join('');
+
+const cards = D.cards;
+const byId = new Map(cards.map(c => [c.id, c]));
+const areas = [...new Set(cards.map(c => c.area))].sort((a, b) => cards.filter(c => c.area === b).length - cards.filter(c => c.area === a).length);
+let area = 'All', query = '';
+const hay = c => [c.name, c.area, c.url, c.id, ...c.links.map(l => l.label), ...Object.values(c.claims).flat().map(x => x.text)].join(' ').toLowerCase();
+const HAY = new Map(cards.map(c => [c.id, hay(c)]));
+
+function chips() {
+  $('chips').innerHTML = ['All', ...areas].map(a => {
+    const n = a === 'All' ? cards.length : cards.filter(c => c.area === a).length;
+    return `<button class="chip" aria-pressed="${a === area}" data-a="${esc(a)}">${esc(a)}<span class="n">${n}</span></button>`;
+  }).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => { area = b.dataset.a; chips(); list(); });
+  edge();
+}
+
+function seg(c) {
+  return '<div class="seg" aria-hidden="true">' + capped(c).map(([, v]) =>
+    `<span style="flex:${v.cap}"><i style="width:${(100 * v.points / v.cap).toFixed(0)}%"></i></span>`).join('') + '</div>';
+}
+
+function rowHTML(c) {
+  const what = (c.claims.what || [])[0];
+  const nv = Object.values(c.claims).reduce((a, v) => a + v.length, 0);
+  const pen = penalty(c);
+  const title = capped(c).map(([k, v]) => `${COMP[k] || k} ${v.points}/${v.cap}`).join(', ') + (pen ? `, stage ${pen}` : '');
+  return `<a class="row" role="listitem" href="#t=${encodeURIComponent(c.id)}" data-id="${esc(c.id)}">
+    <span class="rk">${String(c.rank).padStart(2, '0')}</span>
+    <span class="nm"><b>${esc(c.name)}</b>${what ? `<p>${esc(what.text)}</p>` : `<p class="muted">No description survived verification.</p>`}
+      <span class="ev"><span>${nv} verified</span><span>${c.discarded.length} discarded</span>${c.stars != null ? `<span>${fmt(c.stars)} stars</span>` : ''}${pen ? `<span class="pen">stage ${pen}</span>` : ''}</span></span>
+    <span class="ar"><span class="lab">${esc(c.area)}</span></span>
+    <span class="sc" title="${esc(title)}"><b>${Math.round(c.score)}</b>${seg(c)}</span>
+    <span class="fs">${esc(c.first_seen)}</span>
+  </a>`;
+}
+
+function list() {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = cards.filter(c => (area === 'All' || c.area === area) && words.every(w => HAY.get(c.id).includes(w)));
+  $('count').textContent = `${shown.length} of ${cards.length}`;
+  const head = `<div class="lhead"><span class="label">#</span><span class="label">Team</span><span class="label">Area</span><span class="label">Score</span><span class="label h-fs" style="text-align:right">First seen</span></div>`;
+  $('list').innerHTML = shown.length ? head + shown.map(rowHTML).join('')
+    : `<div class="empty"><h3>No match</h3><p>Nothing on this board matches${query ? ` "${esc(query)}"` : ''}${area !== 'All' ? ` in ${esc(area)}` : ''}.</p><button class="btn" id="clear">Clear filters</button></div>`;
+  const cl = $('clear'); if (cl) cl.onclick = () => { query = ''; $('q').value = ''; area = 'All'; chips(); list(); };
+  const open = currentId(); if (open) mark(open);
+}
+
+$('q').addEventListener('input', e => { query = e.target.value; list(); });
+function edge() { const el = $('chips'); el.classList.toggle('end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); }
+$('chips').addEventListener('scroll', edge, {passive: true});
+window.addEventListener('resize', edge);
+
+/* Drawer */
+let lastFocus = null;
+const currentId = () => { const m = location.hash.match(/^#t=(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
+function mark(id) { document.querySelectorAll('.row').forEach(r => r.classList.toggle('on', r.dataset.id === id)); }
+
+function claimHTML(x) {
+  return `<div class="claim"><p>${esc(x.text)}</p><blockquote>${esc(x.quote)}</blockquote>
+    <a class="srcl" href="${esc(x.source_url)}" target="_blank" rel="noopener"><span>${esc(x.source_kind)} &middot; ${esc(host(x.source_url))}</span>${ICON_EXT}</a></div>`;
+}
+
+function drawerHTML(c) {
+  const claims = Object.entries(FIELDS).map(([f, label]) => {
+    const xs = c.claims[f] || [];
+    return `<div class="dsec"><div class="label"><span>${label}</span><span>${xs.length}</span></div>${
+      xs.length ? xs.map(claimHTML).join('') : '<div class="nonef">No verified claim.</div>'}</div>`;
+  }).join('');
+  const drops = c.discarded.length ? c.discarded.map(d => `<div class="drop"><p>${esc(d.text)}</p><small>${esc(d.reason)}, cited ${esc(d.source_id)}</small></div>`).join('')
+    : '<div class="nonef">Every claim the model made for this team was found in its source.</div>';
+  const comp = Object.entries(c.components).map(([k, v]) => v.cap > 0
+    ? `<div class="brow"><span>${COMP[k] || k}</span><span class="bar"><i style="width:${(100 * v.points / v.cap).toFixed(0)}%"></i></span><span class="n">${v.points}/${v.cap}</span><span class="w">${esc(v.why)}</span></div>`
+    : `<div class="brow neg"><span>${COMP[k] || k}</span><span class="bar"></span><span class="n">${v.points < 0 ? v.points : '0'}</span><span class="w">${esc(v.why)}</span></div>`).join('');
+  const srcs = (c.sources || []).map(s => `<div class="srow"><span class="id">${esc(s.id)}</span><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.kind)}: ${esc(s.label || host(s.url))}</a><time>${esc((s.fetched_at || '').slice(0, 10))}</time></div>`).join('');
+  return `<div class="dhead"><span class="label">#${c.rank} on the board</span><span class="spacer"></span>
+      <a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">Open site ${ICON_EXT}</a>
+      <button class="iconbtn" id="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="dbody">
+      <h2 class="dtitle" id="dtitle">${esc(c.name)}</h2>
+      <div class="dmeta"><span class="lab">${esc(c.area)}</span>${c.stage && STAGE[c.stage.label] ? `<span class="lab">${STAGE[c.stage.label]}</span>` : ''}<span class="lab">Score ${c.score}</span><span class="lab">First seen ${esc(c.first_seen)}</span></div>
+      ${claims}
+      <div class="dsec"><div class="label"><span>Discarded by the gate</span><span>${c.discarded.length}</span></div>${drops}</div>
+      <div class="dsec"><div class="label"><span>Score</span><span>${c.score} of 100</span></div>${comp}</div>
+      <div class="dsec"><div class="label"><span>Links</span></div><div class="lks">${c.links.map(l => `<a class="lab" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div></div>
+      <div class="dsec"><div class="label"><span>Sources read</span><span>${(c.sources || []).length}</span></div>${srcs || '<div class="nonef">None.</div>'}</div>
+    </div>`;
+}
+
+function openDrawer(id) {
+  const c = byId.get(id); if (!c) return closeDrawer(true);
+  closeDrawer(false);
+  lastFocus = document.activeElement;
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.id = 'scrim';
+  const dr = document.createElement('aside'); dr.className = 'drawer'; dr.id = 'drawer';
+  dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true'); dr.setAttribute('aria-labelledby', 'dtitle');
+  dr.innerHTML = drawerHTML(c);
+  document.body.append(scrim, dr);
+  document.body.style.overflow = 'hidden';
+  scrim.onclick = () => history.pushState(null, '', location.pathname + location.search) || closeDrawer(true);
+  $('close').onclick = scrim.onclick;
+  dr.tabIndex = -1; dr.focus({preventScroll: true});
+  mark(id);
+}
+function closeDrawer(restore) {
+  const d = $('drawer'), s = $('scrim');
+  if (d) d.remove(); if (s) s.remove();
+  document.body.style.overflow = '';
+  if (restore) { mark(null); if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll: true}); }
+}
+function route() { const id = currentId(); id ? openDrawer(id) : closeDrawer(true); }
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === 'Escape') {
+    if ($('drawer')) { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); closeDrawer(true); }
+    else if (typing && $('q').value) { $('q').value = ''; query = ''; list(); }
+    return;
+  }
+  if (e.key === '/' && !typing && !$('drawer')) { e.preventDefault(); $('q').focus(); }
+  if ($('drawer') && e.key === 'Tab') {
+    const f = [...$('drawer').querySelectorAll('a[href],button')]; if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+/* Run table and set-aside list */
+const rec = Object.entries(S.records || {}).map(([k, v]) => `${k.replace(/_/g, ' ')} ${fmt(v)}`).join(', ');
+const rej = Object.values(S.repos_rejected || {}).reduce((a, b) => a + b, 0);
+const mins = S.duration_s ? `${Math.max(1, Math.round(S.duration_s / 60))} min` : 'n/a';
+$('runtable').innerHTML = [
+  ['Ran', gen ? gen.toUTCString().replace(' GMT', ' UTC') : 'n/a'],
+  ['Run time', mins],
+  ['Records pulled', `${fmt(S.records_total)}: ${rec}`],
+  ['Repos rejected by filters', `${fmt(rej)}: lists, courses, forks, big-company orgs, inflated stars`],
+  ['Teams resolved', `${fmt(S.entities)}, ${fmt(S.enriched)} enriched with bios and READMEs`],
+  ['Read by the model', `${fmt((S.agent_calls || 0) + (S.agent_cached || 0))} teams on ${Object.keys(S.models || {}).join(', ') || 'none'}${S.agent_cached ? `, ${fmt(S.agent_cached)} unchanged since the last run and not billed again` : ''}`],
+  ['Claims verified', fmt(S.claims_verified)],
+  ['Claims discarded', `${fmt(S.claims_discarded)}: quote not in the source, or a name or number the source never states`],
+  ['Tokens', `${fmt(S.input_tokens)} in, ${fmt(S.output_tokens)} out`],
+  ['Model cost', `$${Number(S.cost_usd || 0).toFixed(3)} of a $${Number(S.cost_cap_usd || 0).toFixed(0)} cap`],
+].map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('');
+const fl = S.filtered_off_thesis || [];
+$('filtered').innerHTML = fl.length ? fl.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(', ') : 'None this run.';
+
+const ne = S.not_enough_evidence || [];
+if ($('thin')) $('thin').innerHTML = ne.length ? ne.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(', ') : 'None this run.';
+
+chips(); list(); route();
+})();
+</script>
+</body>
+</html>
